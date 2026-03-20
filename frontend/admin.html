@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | FocusFlow AI</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+        .student-card {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s;
+        }
+        .student-card:hover { transform: translateY(-5px); }
+        .card-photos {
+            display: flex;
+            height: 180px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .photo-box {
+            flex: 1;
+            position: relative;
+            background: #0f172a;
+        }
+        .photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .photo-label {
+            position: absolute;
+            bottom: 5px;
+            left: 5px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            border-radius: 4px;
+        }
+        .card-info { padding: 15px; }
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .status-pending { background: var(--warning); color: #000; }
+        .status-approved { background: var(--success); color: #fff; }
+        .status-rejected { background: var(--error); color: #fff; }
+        
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            margin-top: auto;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .admin-status-msg {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 24px;
+            background: var(--panel-bg);
+            border: 1px solid var(--primary);
+            border-radius: 10px;
+            color: white;
+            z-index: 10000;
+            animation: slideUp 0.3s ease-out;
+        }
+        @keyframes slideUp { from { transform: translateY(100px); } to { transform: translateY(0); } }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 20000;
+            animation: fadeIn 0.3s ease-out;
+        }
+        .modal-card {
+            background: #1e293b;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+    <div id="pin-overlay" style="position: fixed; top:0; left:0; width:100%; height:100%; background: var(--bg); z-index: 9999; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(20px);">
+        <div class="login-card panel" style="width: 350px; text-align: center;">
+            <div class="logo-area" style="justify-content: center; margin-bottom: 20px;">
+                <div class="logo-icon">F</div>
+                <span class="logo-text">Admin Access</span>
+            </div>
+            <h3 style="margin-bottom: 10px;">Master PIN Required</h3>
+            <p style="font-size: 0.8rem; opacity: 0.6; margin-bottom: 20px;">Enter the secure PIN to access the dashboard</p>
+            <input type="password" id="admin-pin" placeholder="••••" style="text-align: center; font-size: 2rem; letter-spacing: 10px; margin-bottom: 20px;">
+            <button class="nav-btn primary" onclick="checkPin()" style="width: 100%;">Unlock Dashboard</button>
+            <p style="margin-top: 15px; font-size: 0.8rem; opacity: 0.7;">
+                <a href="/" style="color: var(--primary); text-decoration: none;">← Back to Role Selection</a>
+            </p>
+            <p id="pin-error" style="color: var(--error); font-size: 0.8rem; margin-top: 15px; display: none;">Invalid PIN. Access Denied.</p>
+        </div>
+    </div>
+
+    <div id="confirm-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-card">
+            <div style="font-size: 3rem; margin-bottom: 15px;">⚠️</div>
+            <h2 id="modal-title">Are you sure?</h2>
+            <p id="modal-text" style="opacity: 0.7; margin-bottom: 25px;">This action cannot be undone.</p>
+            <div style="display: flex; gap: 15px;">
+                <button class="nav-btn secondary" onclick="closeModal()" style="flex: 1;">Cancel</button>
+                <button id="modal-confirm-btn" class="nav-btn primary" style="flex: 1; background: #ef4444;">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="admin-content" style="display: none;">
+        <div class="screen-wrapper active" style="padding-top: 40px;">
+        <div class="container" style="max-width: 1200px; margin: 0 auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 20px;">
+                <div class="logo-area">
+                    <div class="logo-icon">F</div>
+                    <span class="logo-text">Admin Control Panel</span>
+                </div>
+                <div style="font-size: 0.8rem;">
+                    <a href="/" style="color: var(--primary); text-decoration: none;">← Exit to Role Selection</a>
+                </div>
+            </div>
+            
+            <!-- System Configuration Panel -->
+            <div class="panel" style="margin: 20px 0; padding: 25px; background: rgba(30, 41, 59, 0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px;">
+                <h2 style="margin-top: 0;">System Configuration</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; margin-top: 15px;">
+                    <div class="input-group">
+                        <label style="display: block; font-size: 0.8rem; opacity: 0.7; margin-bottom: 8px;">Registration Status</label>
+                        <select id="reg-status" style="width: 100%; height: 42px; padding: 0 15px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: #0f172a; color: white; cursor: pointer;">
+                            <option value="true">Open (New Students Allowed)</option>
+                            <option value="false">Closed (Registration Blocked)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label style="display: block; font-size: 0.8rem; opacity: 0.7; margin-bottom: 8px;">Exam Start Time (UTC)</label>
+                        <input type="datetime-local" id="exam-start" style="width: 100%; height: 42px; padding: 0 15px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: #0f172a; color: white;">
+                    </div>
+                    <div class="input-group">
+                        <label style="display: block; font-size: 0.8rem; opacity: 0.7; margin-bottom: 8px;">Exam End Time (UTC)</label>
+                        <input type="datetime-local" id="exam-end" style="width: 100%; height: 42px; padding: 0 15px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: #0f172a; color: white;">
+                    </div>
+                </div>
+                <div style="margin-top: 25px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px;">
+                    <p style="font-size: 0.8rem; opacity: 0.5;">* Leave times blank for no restriction</p>
+                    <button class="nav-btn primary" onclick="saveSettings()" style="padding: 10px 30px; height: auto;">Apply System Settings</button>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 20px; margin-top: 20px;">
+                <h1>Registration Requests</h1>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <label style="cursor: pointer; color: white;"><input type="checkbox" id="select-all" onclick="toggleSelectAll()"> Select All</label>
+                    <button class="nav-btn secondary" onclick="deleteSelected()" style="background: rgba(239, 68, 68, 0.2); color: #ef4444; border-color: rgba(239,68,68,0.3);">Delete Selected</button>
+                    <button class="nav-btn secondary" onclick="loadStudents()">Refresh List</button>
+                </div>
+            </div>
+
+            <div id="student-grid" class="admin-grid">
+                <!-- Loading State -->
+                <p style="grid-column: 1/-1; text-align: center; opacity: 0.5;">Loading registration requests...</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="status-container"></div>
+
+    <script>
+        function showStatus(msg, isError = false) {
+            const container = document.getElementById('status-container');
+            const el = document.createElement('div');
+            el.className = 'admin-status-msg';
+            if (isError) el.style.borderColor = 'var(--error)';
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        }
+
+        let pendingDeleteIds = [];
+        function openDeleteModal(ids, text) {
+            pendingDeleteIds = ids;
+            document.getElementById('modal-text').textContent = text;
+            document.getElementById('confirm-modal').style.display = 'flex';
+            document.getElementById('modal-confirm-btn').onclick = async () => {
+                await executeDeletion();
+                closeModal();
+            };
+        }
+
+        function closeModal() {
+            document.getElementById('confirm-modal').style.display = 'none';
+            pendingDeleteIds = [];
+        }
+
+        async function executeDeletion() {
+            try {
+                const res = await fetch('/api/admin/delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ student_ids: pendingDeleteIds })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showStatus(`Deleted ${pendingDeleteIds.length} registration(s)`);
+                    loadStudents();
+                } else {
+                    showStatus("Error: " + data.error, true);
+                }
+            } catch (err) {
+                showStatus("Request failed: " + err.message, true);
+            }
+        }
+        async function loadSettings() {
+            try {
+                const res = await fetch('/api/admin/settings');
+                const data = await res.json();
+                document.getElementById('reg-status').value = data.registration_enabled.toString();
+                
+                // Format for datetime-local (YYYY-MM-DDThh:mm)
+                if (data.exam_start) {
+                    const start = new Date(data.exam_start);
+                    document.getElementById('exam-start').value = new Date(start.getTime() - start.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+                } else {
+                    document.getElementById('exam-start').value = '';
+                }
+                if (data.exam_end) {
+                    const end = new Date(data.exam_end);
+                    document.getElementById('exam-end').value = new Date(end.getTime() - end.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+                } else {
+                    document.getElementById('exam-end').value = '';
+                }
+            } catch (err) {
+                console.error("Failed to load settings:", err);
+            }
+        }
+
+        async function saveSettings() {
+            const regEnabled = document.getElementById('reg-status').value === 'true';
+            const examStart = document.getElementById('exam-start').value;
+            const examEnd = document.getElementById('exam-end').value;
+            
+            try {
+                const res = await fetch('/api/admin/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        registration_enabled: regEnabled,
+                        exam_start: examStart || null,
+                        exam_end: examEnd || null
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showStatus("System configuration updated successfully!");
+                } else {
+                    showStatus("Error: " + data.error, true);
+                }
+            } catch (err) {
+                showStatus("Request failed: " + err.message, true);
+            }
+        }
+
+        async function loadStudents() {
+            const grid = document.getElementById('student-grid');
+            grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; opacity: 0.5;">Updating...</p>';
+            
+            try {
+                const res = await fetch('/api/admin/students');
+                const data = await res.json();
+                
+                grid.innerHTML = '';
+                
+                if (data.students.length === 0) {
+                    grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; opacity: 0.5;">No registrations found.</p>';
+                    return;
+                }
+
+                data.students.forEach(s => {
+                    const card = document.createElement('div');
+                    card.className = 'student-card';
+                    card.style.position = 'relative';
+                    card.innerHTML = `
+                        <input type="checkbox" class="student-checkbox" value="${s.student_id}" style="position: absolute; top: 10px; right: 10px; z-index: 10; width: 18px; height: 18px; cursor: pointer;">
+                        <div class="card-photos">
+                            <div class="photo-box">
+                                <img src="${s.photo_url || 'https://via.placeholder.com/200?text=No+Photo'}" alt="Face">
+                            </div>
+                        </div>
+                        <div class="card-info">
+                            <div style="display: flex; justify-content: space-between; align-items: start;">
+                                <div>
+                                    <h3 style="margin:0;">${s.name}</h3>
+                                    <p style="margin:5px 0; opacity: 0.6; font-size: 0.8rem;">Roll #: ${s.student_id}</p>
+                                </div>
+                                <span class="status-badge status-${s.status}">${s.status}</span>
+                            </div>
+                        </div>
+                        <div class="card-actions">
+                            ${(s.status || 'pending').toLowerCase() === 'pending' ? `
+                                <button class="nav-btn primary" onclick="verify('${s.student_id}', 'approved')" style="flex: 1; height: 32px;">Approve</button>
+                                <button class="nav-btn secondary" onclick="verify('${s.student_id}', 'rejected')" style="flex: 1; height: 32px;">Reject</button>
+                            ` : `
+                                <button class="nav-btn secondary" onclick="verify('${s.student_id}', 'pending')" style="flex: 1; height: 32px;">Reset to Pending</button>
+                            `}
+                            <button class="nav-btn secondary" onclick="deleteStudents(['${s.student_id}'])" style="width: 32px; height: 32px; padding: 0; background: rgba(239, 68, 68, 0.2); color: #ef4444; border-color: rgba(239,68,68,0.3);" title="Delete Student">🗑</button>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            } catch (err) {
+                grid.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--error);">Error loading data: ${err.message}</p>`;
+            }
+        }
+
+        function toggleSelectAll() {
+            const selectAllVal = document.getElementById('select-all') ? document.getElementById('select-all').checked : false;
+            document.querySelectorAll('.student-checkbox').forEach(cb => cb.checked = selectAllVal);
+        }
+
+        function deleteSelected() {
+            const selected = Array.from(document.querySelectorAll('.student-checkbox:checked')).map(cb => cb.value);
+            if (selected.length === 0) return showStatus("Select students to delete.", true);
+            openDeleteModal(selected, `Are you sure you want to delete ${selected.length} student(s)?`);
+        }
+
+        function deleteStudents(studentIds) {
+            openDeleteModal(studentIds, `Are you sure you want to delete student Roll #: ${studentIds[0]}?`);
+        }
+
+        async function verify(studentId, status) {
+            try {
+                const res = await fetch('/api/admin/verify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ student_id: studentId, status: status })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    loadStudents();
+                } else {
+                    focusModal.error(data.error, "Verification Error");
+                }
+            } catch (err) {
+                focusModal.error(err.message, "Request Failed");
+            }
+        }
+
+        function checkPin() {
+            const pin = document.getElementById('admin-pin').value;
+            const error = document.getElementById('pin-error');
+            
+            if (pin === '1234') {
+                document.getElementById('pin-overlay').style.display = 'none';
+                document.getElementById('admin-content').style.display = 'block';
+                loadStudents();
+                loadSettings();
+            } else {
+                error.style.display = 'block';
+                document.getElementById('admin-pin').value = '';
+            }
+        }
+
+        // Handle Enter key for PIN
+        document.getElementById('admin-pin').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') checkPin();
+        });
+
+        // Skip auto-load if PIN is active
+        // (Removing the direct call to loadStudents() at the end)
+    </script>
+    <script src="modal.js?v=1"></script>
+    <script src="assistant.js?v=34"></script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocusFlow AI | Master Grid Reconstruction</title>
+    <link rel="stylesheet" href="styles.css?v=108">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 1. LOGIN SECTION -->
+    <div id="login-section" class="screen-wrapper active">
+        <div class="login-grid">
+            <div class="login-card panel">
+                <div class="logo-area large">
+                    <div class="logo-icon">F</div>
+                    <span class="logo-text">FocusFlow</span>
+                </div>
+                <h2>Authentication Gate</h2>
+                
+                <!-- Biometric Initializer Removed as per user request -->
+                
+                <!-- Shown by default -->
+                <div id="auth-inputs" class="auth-form-visible">
+                    <div class="input-group">
+                        <label>User ID</label>
+                        <input type="text" id="student-name" placeholder="Enter ID" value="">
+                    </div>
+                    <div class="input-group">
+                        <label>Password</label>
+                        <input type="password" id="student-password" placeholder="••••••••" value="">
+                    </div>
+                    <button type="submit" id="login-btn" class="nav-btn primary large-btn" style="width: 100%;">Initialize Session</button>
+                    <p style="margin-top: 20px; font-size: 0.8rem; opacity: 0.7;">
+                        <a href="/" style="color: var(--primary); text-decoration: none;">← Back to Role Selection</a>
+                    </p>
+                    <div class="login-footer" id="reg-link-container" style="margin-top: 15px; font-size: 0.9em; opacity: 0.8;">
+                        New student? <a href="register.html" style="color: var(--primary); text-decoration: none; font-weight: 600;">Register here</a>
+                    </div>
+                    <div id="reg-closed-msg" class="hidden" style="color: var(--warning); font-size: 0.8rem; margin-top: 15px; background: rgba(245, 158, 11, 0.1); padding: 8px; border-radius: 6px; border: 1px solid var(--warning);">
+                        ⚠️ Registration is currently closed.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. SYSTEM CHECK SECTION -->
+    <div id="check-section" class="screen-wrapper">
+        <div class="check-grid">
+            <!-- Header -->
+            <header class="panel header-panel">
+                <div class="logo-area">
+                    <div class="logo-icon">F</div>
+                    <span class="logo-text">FocusFlow</span>
+                </div>
+                <div class="header-center">
+                    <div class="status-pill warning">
+                        <span class="dot-online warning"></span> System Check In Progress
+                    </div>
+                </div>
+                <div class="user-profile">
+                    <div class="user-info">
+                        <span class="user-name">Liam Johnson</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Hardware Tiles (Left) -->
+            <aside class="check-tiles-container">
+                <div id="ai-check" class="panel check-tile">
+                    <div class="tile-icon">🧠</div>
+                    <div class="tile-content">
+                        <label>AI Backend</label>
+                        <p>Initializing...</p>
+                    </div>
+                    <div class="status-indicator"></div>
+                </div>
+                <div id="webcam-check" class="panel check-tile">
+                    <div class="tile-icon">📷</div>
+                    <div class="tile-content">
+                        <label>Camera</label>
+                        <p>Waiting...</p>
+                    </div>
+                    <div class="status-indicator"></div>
+                </div>
+                <div id="mic-check" class="panel check-tile">
+                    <div class="tile-icon">🎤</div>
+                    <div class="tile-content">
+                        <label>Microphone</label>
+                        <p>Waiting...</p>
+                    </div>
+                    <div class="status-indicator"></div>
+                </div>
+                <div id="browser-check" class="panel check-tile">
+                    <div class="tile-icon">🛡️</div>
+                    <div class="tile-content">
+                        <label>Environment</label>
+                        <p>Checking...</p>
+                    </div>
+                    <div class="status-indicator"></div>
+                </div>
+                <!-- Identity Verification Tile -->
+                <div id="identity-check" class="panel check-tile">
+                    <div class="tile-icon">👤</div>
+                    <div class="tile-content">
+                        <label>Identity</label>
+                        <p>Waiting...</p>
+                    </div>
+                    <div class="status-indicator"></div>
+                </div>
+            </aside>
+
+            <!-- Scanning Box (Right) -->
+            <main id="verification-box" class="panel check-main highlight-scan">
+                <div class="scan-frame">
+                    <video id="check-video" autoplay muted playsinline></video>
+                    <div class="scan-bar"></div>
+                    <div id="verify-success" class="verify-status hidden">
+                        <div class="success-icon">✅</div>
+                        <h3>Identity Verified</h3>
+                        <p>Redirecting to dashboard...</p>
+                    </div>
+                    <div id="voice-status" class="verify-status hidden">
+                        <div class="pulse-ring"></div>
+                        <h3>Voice Verification</h3>
+                        <p>Please speak clearly...</p>
+                        <div class="voice-level-container">
+                            <div class="voice-level-bar" id="voice-bar"></div>
+                        </div>
+                    </div>
+                    <div id="verify-fail" class="verify-status hidden">
+                        <div class="v-icon">❌</div>
+                        <h3>Verification Failed</h3>
+                        <button id="retry-btn" class="nav-btn secondary">Retry Scan</button>
+                    </div>
+                    <!-- Audio Hardware Selector -->
+                    <div id="audio-selector" class="verify-status hidden">
+                        <h3>Select Audio Mode</h3>
+                        <p>Choose your confirmed equipment:</p>
+                        <div class="audio-options">
+                            <div class="audio-opt" onclick="window.selectAudioMode('headset')">
+                                <div class="a-icon">🎧</div>
+                                <span>Headset</span>
+                            </div>
+                            <div class="audio-opt" onclick="window.selectAudioMode('earphones')">
+                                <div class="a-icon">🔌</div>
+                                <span>Wired Earphones</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Wireless Alert Overlay -->
+                    <div id="wireless-alert" class="verify-status hidden">
+                        <div class="v-icon">🚫</div>
+                        <h3>Wireless Devices Detected</h3>
+                        <p>Bluetooth buds are prohibited. Please disconnect them and use wired earphones.</p>
+                        <button onclick="startSystemCheck()" class="nav-btn secondary">I've disconnected them (Retry)</button>
+                    </div>
+                </div>
+                <div class="check-instruction">
+                    Please position your face clearly within the frame for biometric verification.
+                </div>
+            </main>
+
+            <!-- Footer -->
+            <footer class="check-footer">
+                <button id="box-start-btn" class="nav-btn primary large-btn disabled" disabled>Enter Examination Room</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- 3. EXAM SECTION -->
+    <div id="exam-section" class="screen-wrapper">
+        <div class="master-grid-wrapper">
+            <!-- Header Panel -->
+            <header class="panel header-panel">
+                <div class="logo-area">
+                    <div class="logo-icon">F</div>
+                    <span class="logo-text">FocusFlow</span>
+                </div>
+                <div class="header-center">
+                    <div class="timer-container">
+                        <span id="timer">45:00</span>
+                        <span class="timer-sub">Remaining</span>
+                    </div>
+                    <div class="status-pill">
+                        <span class="dot-online"></span> Exam In Progress
+                    </div>
+                </div>
+                <div class="user-profile">
+                    <div class="user-info">
+                        <span class="user-name">Student</span>
+                        <span class="user-id">ID: ---</span>
+                    </div>
+                    <button id="finish-btn" class="nav-btn primary" style="background: var(--alert); margin-left: 10px;">Finish</button>
+                    <div class="user-avatar-circle">👤</div>
+                </div>
+            </header>
+
+            <!-- Question Panel -->
+            <main class="panel question-panel">
+                <div class="q-card-header">
+                    <div class="q-title">Question <span id="q-counter">1</span> (Multiple Choice)</div>
+                    <div class="q-menu">•••</div>
+                </div>
+                
+                <!-- Scrollable Content Area -->
+                <div class="q-scrollable-content">
+                    <div class="q-text-content">
+                        <p class="q-text">Loading question...</p>
+                    </div>
+                    <div class="options-container">
+                        <!-- Dynamic rendering in exam.js -->
+                    </div>
+                    
+                    <!-- NEW: Question Navigation Palette -->
+                    <div class="q-palette-container">
+                        <p class="palette-help">Question Navigator</p>
+                        <div id="q-palette-grid" class="palette-grid">
+                            <!-- Numbers injected by exam.js -->
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="q-footer">
+                    <div class="footer-left">
+                        <button class="nav-btn secondary" id="prev-btn">Previous</button>
+                    </div>
+                    <div class="footer-center">
+                        <button class="nav-btn warn" id="mark-review-btn">Mark For Review</button>
+                    </div>
+                    <div class="footer-right">
+                        <button class="nav-btn primary" id="next-btn">Next</button>
+                    </div>
+                </footer>
+            </main>
+
+            <!-- Live Video Panel -->
+            <aside class="panel video-panel">
+                <div class="video-feed-container">
+                    <div class="live-badge"><span class="live-dot"></span> LIVE</div>
+                    <video id="monitor-video" autoplay muted playsinline></video>
+                    <canvas id="overlay"></canvas>
+                </div>
+                <div class="monitor-stats">
+                    <div id="stat-face" class="stat-circle ok">
+                        <div class="circle-icon">👤</div>
+                        <div class="circle-label">Face Detected</div>
+                        <div class="circle-value">OK</div>
+                    </div>
+                    <div id="stat-multi" class="stat-circle ok">
+                        <div class="circle-icon">👥</div>
+                        <div class="circle-label">Multi-Face</div>
+                        <div class="circle-value">OK</div>
+                    </div>
+                    <div id="stat-audio" class="stat-circle warning">
+                        <div class="circle-icon">🎤</div>
+                        <div class="circle-label">Audio Active</div>
+                        <div class="circle-value">72dB</div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Integrity Score Panel -->
+            <section class="panel integrity-panel">
+                <h3 class="panel-title">Integrity Score</h3>
+                <div class="integrity-content">
+                    <div class="circular-progress">
+                        <svg viewBox="0 0 100 100">
+                            <circle class="circle-bg" cx="50" cy="50" r="40"></circle>
+                            <circle class="circle" id="integrity-circle" cx="50" cy="50" r="40" style="stroke-dashoffset: 0;"></circle>
+                        </svg>
+                        <span class="percentage" id="integrity-value">100%</span>
+                    </div>
+                    <div class="score-label">
+                        <h4 class="excellent-status" id="integrity-status">Excellent</h4>
+                        <p>AI Analysis</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Activity Timeline Panel -->
+            <section class="panel timeline-panel">
+                <div class="timeline-section">
+                    <h3 class="panel-title">Activity Timeline</h3>
+                    <div id="timeline" class="timeline-vertical">
+                        <!-- Dynamic items -->
+                    </div>
+                </div>
+                <div class="v-divider"></div>
+                <div class="mascot-section" id="assistant-panel">
+                    <div id="assistant-container" class="assistant-avatar-small">
+                        <!-- Nova SVG Injected by assistant.js -->
+                    </div>
+                    <div class="assistant-msg">
+                        <p id="assistant-message">Stay focused, Liam!</p>
+                        <span class="assistant-name">Nova</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- 4. SUCCESS SECTION -->
+    <div id="success-section" class="screen-wrapper">
+        <div class="login-grid">
+            <div class="panel login-card">
+                <div class="v-icon">🎉</div>
+                <h2 class="logo-text">Submission Successful</h2>
+                <p class="check-instruction">Your exam response has been securely uploaded to the proctoring server. You may now close this window.</p>
+                <button onclick="location.reload()" class="nav-btn primary large-btn">Return to Login</button>
+                <!-- Removed duplicate registration links from success section -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Background Decoration -->
+    <div class="bg-blur-1"></div>
+    <div class="bg-blur-2"></div>
+
+    <script>
+        // Check Registration Status
+        async function checkRegStatus() {
+            try {
+                const res = await fetch('/api/admin/settings');
+                const data = await res.json();
+                if (data.registration_enabled === false) {
+                    document.getElementById('reg-link-container').classList.add('hidden');
+                    document.getElementById('reg-closed-msg').classList.remove('hidden');
+                }
+            } catch (err) {
+                console.error("Failed to check registration status:", err);
+            }
+        }
+        checkRegStatus();
+    </script>
+
+    <!-- FocusFlow Global Modal System -->
+    <script defer src="modal.js?v=1"></script>
+
+    <!-- Detection Engine Dependencies (all local, no APIs) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    <!-- WebGazer Disabled in favor of LightGaze -->
+    <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/ort.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@0.0.18/dist/bundle.min.js"></script>
+    <script>
+      // The bundle exposes 'vad' to the global scope
+      window.addEventListener('load', () => {
+          console.log("[System] ort ready:", !!window.ort);
+          if (window.vad && window.vad.MicVAD) {
+              window.MicVAD = window.vad.MicVAD;
+          }
+      });
+    </script>
+
+    <!-- Proctoring Engine (replaces ai_engine.js) -->
+    <script defer src="proctoring_engine.js?v=108"></script>
+    <script defer src="monitoring.js?v=108"></script>
+    <script defer src="exam.js?v=108"></script>
+    <script defer src="assistant.js?v=108"></script>
+    <script defer src="simulation.js?v=108"></script>
+</body>
+</html>

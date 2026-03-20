@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome | FocusFlow AI Proctoring</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        .role-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 40px;
+            perspective: 1000px;
+            width: 100%;
+        }
+        .role-card {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+            width: 300px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+        }
+        .role-card:hover {
+            transform: translateY(-10px) rotateX(5deg);
+            border-color: var(--primary);
+            box-shadow: 0 20px 40px rgba(0, 210, 255, 0.2);
+        }
+        .role-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 210, 255, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        .role-card:hover::before { opacity: 1; }
+        
+        .role-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+        .role-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+        .role-desc {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            line-height: 1.5;
+        }
+        .portal-btn {
+            margin-top: 25px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="login-page">
+    <div class="screen-wrapper active" style="display: flex; align-items: center; justify-content: center; min-height: 100vh; width: 100%;">
+        <div class="login-card panel" style="width: auto; max-width: 1000px; padding: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+            <div class="logo-area" style="justify-content: center; margin-bottom: 20px;">
+                <div class="logo-icon">F</div>
+                <span class="logo-text">FocusFlow AI</span>
+            </div>
+            <h1 style="text-align: center; margin-bottom: 10px; font-size: 2.5rem;">Select Your Portal</h1>
+            <p style="text-align: center; opacity: 0.6; margin-bottom: 50px; font-size: 1.1rem;">Choose your role to continue to the examination system</p>
+
+            <div class="role-container">
+                <!-- Student Card -->
+                <div class="role-card" onclick="window.location.href='/student_login'">
+                    <span class="role-icon">✍️</span>
+                    <h2 class="role-title">Student Portal</h2>
+                    <p class="role-desc">Register, verify your identity, and take your automated proctored examinations.</p>
+                    <button class="nav-btn primary portal-btn">Enter Portal</button>
+                </div>
+
+                <!-- Examiner Card -->
+                <div class="role-card" onclick="window.location.href='/admin'">
+                    <span class="role-icon">🛡️</span>
+                    <h2 class="role-title">Examiner Portal</h2>
+                    <p class="role-desc">Manage registrations, verify student identities, and monitor exam integrity.</p>
+                    <button class="nav-btn secondary portal-btn">Admin Login</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

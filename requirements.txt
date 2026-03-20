@@ -1,0 +1,6 @@
+flask
+flask-sqlalchemy
+opencv-python
+mediapipe
+numpy
+Pillow
