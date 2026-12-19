@@ -72,9 +72,8 @@ python backend/app.py
 
 ---
 
-## 🌐 Live Deployment & Upgraded Features
+## 🌐 Deployment & Upgraded Features
 
-- **Live App**: https://focusflow-ai-olcz.onrender.com/
 - **Docker & Gunicorn Ready**: Configured with `Dockerfile`, `.dockerignore`, and `render.yaml` (`gunicorn -w 1 --threads 8`).
 - **Live Screen Monitoring**: Examiners can click any student in **Live Monitoring** to view their live screen-share stream (`/api/live_frame` & `/api/admin/live_frame/<session_id>`) and real-time integrity score.
 - **Re-Entry Permission Workflow**: Students who exit/complete an exam cannot re-enter unless they send a re-entry request (`/api/request_reentry`) and the examiner approves it (`/api/admin/reentry`), resuming from their previous integrity score.
