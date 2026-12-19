@@ -24,14 +24,14 @@ A powerful command center for instructors to manage and audit exams:
 **Nova** is the integrated AI assistant that lives in the exam window.
 *   **Active Monitoring**: She watches for distractions like looking away or speaking.
 *   **Visual States**: Her eyes change color based on environment security (Amber for warnings, Green for success).
-*   **Critical Alerts**: For major violations (like switching tabs), Nova triggers a **Critical Integrity Alert** that stops the exam until the student returns to focus.
+*   **Critical Alerts**: For major violations (such as face missing, multiple faces, or speech), Nova triggers a **Critical Integrity Alert** and logs the event for examiner review.
 
 ## ⚠️ The Integrity Scoring & Warning System
 FocusFlow AI calculates integrity using a precise penalty-based model:
 - **Gaze Deviation**: Detects when eyes or head turn away for more than 1.5 seconds.
 - **Multiple Faces**: Flags the presence of any additional person in the room.
 - **Human Speech**: Uses Silero VAD to detect conversation while ignoring background white noise.
-- **Tab Switching & Navigation**: Instant reduction in score and specialized "Integrity Alert" popup.
+- **Live Screen Share**: Streams the student's screen to the Examiner's **Live Monitoring** view during the exam.
 
 ---
 
