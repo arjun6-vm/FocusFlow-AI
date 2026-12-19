@@ -1049,3 +1049,9 @@ body {
     border-color: var(--cyan);
     background: rgba(8, 217, 245, 0.12);
 }
+
+/* Hide native Edge/Chrome password reveal eye to avoid duplicate eye icons */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none;
+}
