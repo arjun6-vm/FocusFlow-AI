@@ -9,7 +9,7 @@ The student experience is centered around a secure, distraction-free environment
 - **Biometric System Check**: Before starting, students pass a 2-step verification (Face & Voice) to ensure the person taking the exam is the one registered.
 - **AI Focus Guide (Nova)**: An interactive AI personality that guides the student and alerts them to focus issues.
 - **Integrity Score Meter**: A live, 0–100% score that provides immediate feedback on compliance.
-- **Protocol Enforcer**: Automatic locking into Fullscreen mode with severe penalties for unauthorized exits or tab switching.
+- **Live Screen Share & Re-Entry Control**: Continuous screen-share streaming with one-time exam entry and examiner-approved re-entry.
 
 ### 🛡️ 2. Examiner Portal (The Admin Dashboard)
 A powerful command center for instructors to manage and audit exams:
