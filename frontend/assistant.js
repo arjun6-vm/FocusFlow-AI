@@ -46,8 +46,6 @@ class AssistantUI {
         this.container = document.getElementById(containerId);
         if (this.container) {
             this.init();
-        } else {
-            console.error("Assistant container not found:", containerId);
         }
     }
 

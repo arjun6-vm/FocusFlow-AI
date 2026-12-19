@@ -194,35 +194,7 @@ window.monitoring = {
     },
 
     _attachBrowserListeners() {
-        console.log("Monitoring: Initializing browser security listeners...");
-
-        // 1. Tab Switching Detection (Blur & Visibility)
-        const handleBlur = () => {
-            if (window.isExamActive && !this.isTerminated) {
-                console.warn("[SECURITY] Browser switched tabs or minimized.");
-                this.triggerMonitorAlert('tab_switch');
-            }
-        };
-
-        window.onblur = handleBlur; // More direct than addEventListener for some browsers
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden && window.isExamActive && !this.isTerminated) {
-                handleBlur();
-            }
-        });
-
-        // 2. Fullscreen Exit Detection
-        const handleFsChange = () => {
-            const isFull = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement;
-            if (!isFull && window.isExamActive && !this.isTerminated) {
-                console.warn("[SECURITY] Fullscreen exited.");
-                this.triggerMonitorAlert('fullscreen_exit');
-            }
-        };
-
-        document.addEventListener('fullscreenchange', handleFsChange);
-        document.addEventListener('webkitfullscreenchange', handleFsChange);
-        document.addEventListener('mozfullscreenchange', handleFsChange);
+        console.log("Monitoring: Screen-share & AI proctoring active (fullscreen/tab-switch locks disabled).");
     },
 
     stopMonitoring() {
@@ -392,36 +364,34 @@ window.monitoring.showWarningOverlay = function(event) {
             return;
         }
 
+        window._reenterCooldownUntil = Date.now() + 2000;
         const doc = document.documentElement;
+        try {
+            if (doc.requestFullscreen) doc.requestFullscreen().catch(() => {});
+            else if (doc.webkitRequestFullscreen) doc.webkitRequestFullscreen();
+            else if (doc.mozRequestFullScreen) doc.mozRequestFullScreen();
+            else if (doc.msRequestFullscreen) doc.msRequestFullscreen();
+        } catch (e) {}
         overlay.remove();
-        
-        // Small delay to let browser settle after overlay removal
-        setTimeout(async () => {
-            window.focus();
-            try {
-                if (doc.requestFullscreen) await doc.requestFullscreen();
-                else if (doc.webkitRequestFullscreen) await doc.webkitRequestFullscreen();
-                else if (doc.mozRequestFullScreen) await doc.mozRequestFullScreen();
-                else if (doc.msRequestFullscreen) await doc.msRequestFullscreen();
-            } catch (e) {
-                console.error("Fullscreen restoration failed:", e);
-                if (window.focusModal) window.focusModal.warn("Please click anywhere on the page and then try re-entering the exam.", "Interaction Required");
-            }
-        }, 100);
+        window.focus();
     };
 };
 
 window.monitoring.checkNoiseLevel = async function() {
-    if (!window.stream) return 0;
-    
     if (!this._audioCtx) {
         try {
+            let audioStream = window.stream;
+            const track = audioStream && audioStream.getAudioTracks()[0];
+            if (!track || track.readyState !== 'live' || track.muted) {
+                audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            }
             this._audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             this._analyser = this._audioCtx.createAnalyser();
-            const source = this._audioCtx.createMediaStreamSource(window.stream);
+            const source = this._audioCtx.createMediaStreamSource(audioStream);
             source.connect(this._analyser);
             this._analyser.fftSize = 256;
-            this._dataArray = new Uint8Array(this._analyser.frequencyBinCount);
+            this._dataArray = new Uint8Array(this._analyser.fftSize);
+            console.log("Monitoring: AudioContext created, state:", this._audioCtx.state, "track:", audioStream.getAudioTracks()[0]?.label, "muted:", audioStream.getAudioTracks()[0]?.muted);
         } catch (e) {
             console.error("Monitoring: AudioContext error:", e);
             return 0;
@@ -429,13 +399,70 @@ window.monitoring.checkNoiseLevel = async function() {
     }
 
     if (this._audioCtx.state === 'suspended') {
-        await this._audioCtx.resume();
+        try { await this._audioCtx.resume(); } catch (e) {}
     }
 
-    this._analyser.getByteFrequencyData(this._dataArray);
-    let values = 0;
+    this._analyser.getByteTimeDomainData(this._dataArray);
+    let maxDev = 0;
     for (let i = 0; i < this._dataArray.length; i++) {
-        values += this._dataArray[i];
+        const dev = Math.abs(this._dataArray[i] - 128);
+        if (dev > maxDev) maxDev = dev;
     }
-    return values / this._dataArray.length; 
+    return maxDev;
 };
+
+// Lightweight live screen-share (or webcam fallback) stream for Examiner Live Monitoring
+window.monitoring.startScreenShare = async function () {
+    try {
+        if (window._screenStream) return true;
+        window._screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+        const track = window._screenStream.getVideoTracks()[0];
+        if (track) {
+            track.onended = () => {
+                window._screenStream = null;
+                window._screenVideo = null;
+                if (window.focusModal) {
+                    focusModal.warn(
+                        "Screen sharing was stopped. You must share your screen to continue the examination.",
+                        "Screen Share Required"
+                    ).then(() => {
+                        window.monitoring.startScreenShare();
+                    });
+                }
+            };
+        }
+        const sv = document.createElement('video');
+        sv.srcObject = window._screenStream;
+        sv.muted = true;
+        sv.playsInline = true;
+        await sv.play();
+        window._screenVideo = sv;
+        return true;
+    } catch (e) {
+        console.warn("Screen share declined or unavailable, falling back to webcam:", e);
+        return false;
+    }
+};
+
+(function () {
+    const canvas = document.createElement('canvas');
+    setInterval(() => {
+        const screenVid = window._screenVideo;
+        const camVid = document.getElementById('exam-video');
+        const video = (screenVid && screenVid.readyState >= 2 && screenVid.videoWidth > 0) ? screenVid : camVid;
+        const sid = window.examSessionId || window.sessionId || sessionStorage.getItem('session_id');
+        if (!video || !sid || video.readyState < 2 || video.videoWidth === 0) return;
+        try {
+            canvas.width = 640;
+            canvas.height = 360;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const image = canvas.toDataURL('image/jpeg', 0.6);
+            fetch('/api/live_frame', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ session_id: sid, image })
+            }).catch(() => {});
+        } catch (e) {}
+    }, 1500);
+})();

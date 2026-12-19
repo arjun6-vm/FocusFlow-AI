@@ -3,99 +3,287 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome | FocusFlow AI Proctoring</title>
+    <title>FocusFlow AI | Intelligent Examination. Trusted Evaluation.</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        .role-container {
+        body.landing-page {
+            background:
+                radial-gradient(circle at 15% 15%, rgba(8, 217, 245, 0.12), transparent 40%),
+                radial-gradient(circle at 85% 20%, rgba(129, 91, 255, 0.14), transparent 42%),
+                radial-gradient(circle at 50% 90%, rgba(54, 139, 255, 0.10), transparent 45%),
+                var(--bg-dark);
+            min-height: 100vh;
             display: flex;
+            flex-direction: column;
+        }
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 48px;
+            border-bottom: 1px solid var(--glass-border);
+            background: rgba(16, 26, 48, 0.65);
+            backdrop-filter: blur(16px);
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none;
+        }
+        .brand img {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+        }
+        .brand-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.02em;
+        }
+        .brand-title span {
+            background: linear-gradient(90deg, var(--cyan), var(--primary), var(--violet));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .brand-sub {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            display: block;
+        }
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: rgba(16, 207, 160, 0.1);
+            border: 1px solid rgba(16, 207, 160, 0.3);
+            color: var(--success);
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 8px var(--success);
+        }
+        .hero-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             justify-content: center;
-            gap: 30px;
-            margin-top: 40px;
-            perspective: 1000px;
+            padding: 48px 24px 64px;
+            max-width: 1120px;
+            margin: 0 auto;
             width: 100%;
         }
-        .role-card {
-            background: rgba(30, 41, 59, 0.7);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 24px;
-            padding: 40px;
-            width: 300px;
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(54, 139, 255, 0.12);
+            border: 1px solid rgba(54, 139, 255, 0.3);
+            color: var(--cyan);
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+        .hero-heading {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
             text-align: center;
+            letter-spacing: -0.03em;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+        .hero-sub {
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 1.05rem;
+            max-width: 580px;
+            margin-bottom: 28px;
+            line-height: 1.6;
+        }
+        .feature-pills {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 42px;
+        }
+        .feature-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            background: rgba(23, 36, 58, 0.75);
+            border: 1px solid var(--glass-border);
+            color: var(--text-dim);
+            font-size: 0.82rem;
+            font-weight: 500;
+        }
+        .role-container {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(280px, 380px));
+            gap: 28px;
+            width: 100%;
+            justify-content: center;
+        }
+        .role-card {
+            background: rgba(23, 36, 58, 0.78);
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            padding: 36px 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: left;
             cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
             backdrop-filter: blur(20px);
             position: relative;
             overflow: hidden;
         }
         .role-card:hover {
-            transform: translateY(-10px) rotateX(5deg);
-            border-color: var(--primary);
-            box-shadow: 0 20px 40px rgba(0, 210, 255, 0.2);
+            transform: translateY(-6px);
+            border-color: var(--border-glow);
+            box-shadow: 0 20px 45px rgba(8, 217, 245, 0.14);
         }
-        .role-card::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(0, 210, 255, 0.1) 0%, transparent 70%);
-            opacity: 0;
-            transition: opacity 0.4s;
-        }
-        .role-card:hover::before { opacity: 1; }
-        
-        .role-icon {
-            font-size: 3rem;
+        .role-icon-box {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             margin-bottom: 20px;
-            display: block;
+            background: linear-gradient(135deg, rgba(8, 217, 245, 0.15), rgba(129, 91, 255, 0.18));
+            border: 1px solid rgba(8, 217, 245, 0.25);
+            color: var(--cyan);
+        }
+        .role-card.examiner .role-icon-box {
+            background: linear-gradient(135deg, rgba(54, 139, 255, 0.15), rgba(129, 91, 255, 0.22));
+            border-color: rgba(129, 91, 255, 0.3);
+            color: var(--violet);
         }
         .role-title {
-            font-size: 1.5rem;
+            font-size: 1.4rem;
             font-weight: 700;
             margin-bottom: 10px;
-            color: #fff;
+            color: var(--text);
         }
         .role-desc {
-            font-size: 0.9rem;
-            opacity: 0.7;
-            line-height: 1.5;
+            font-size: 0.92rem;
+            color: var(--text-dim);
+            line-height: 1.6;
+            margin-bottom: 28px;
+            flex: 1;
         }
         .portal-btn {
-            margin-top: 25px;
             width: 100%;
+            padding: 13px 20px;
+            border-radius: 12px;
+            border: none;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .portal-btn.primary-grad {
+            background: linear-gradient(90deg, var(--primary), var(--cyan));
+            color: #080D1B;
+        }
+        .portal-btn.secondary-grad {
+            background: rgba(29, 43, 67, 0.95);
+            border: 1px solid rgba(129, 91, 255, 0.4);
+            color: var(--text);
+        }
+        .portal-btn:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+        .register-hint {
+            margin-top: 14px;
+            font-size: 0.82rem;
+            color: var(--text-dim);
+            width: 100%;
+            text-align: center;
+        }
+        .register-hint a {
+            color: var(--cyan);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .register-hint a:hover {
+            text-decoration: underline;
+        }
+        @media (max-width: 720px) {
+            .topbar { padding: 16px 20px; }
+            .role-container { grid-template-columns: 1fr; }
         }
     </style>
 </head>
-<body class="login-page">
-    <div class="screen-wrapper active" style="display: flex; align-items: center; justify-content: center; min-height: 100vh; width: 100%;">
-        <div class="login-card panel" style="width: auto; max-width: 1000px; padding: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-            <div class="logo-area" style="justify-content: center; margin-bottom: 20px;">
-                <div class="logo-icon">F</div>
-                <span class="logo-text">FocusFlow AI</span>
+<body class="landing-page">
+    <header class="topbar">
+        <a href="/" class="brand">
+            <img src="logo.svg" alt="FocusFlow AI Logo">
+            <div>
+                <div class="brand-title">FocusFlow <span>AI</span></div>
+                <span class="brand-sub">Intelligent Examination. Trusted Evaluation.</span>
             </div>
-            <h1 style="text-align: center; margin-bottom: 10px; font-size: 2.5rem;">Select Your Portal</h1>
-            <p style="text-align: center; opacity: 0.6; margin-bottom: 50px; font-size: 1.1rem;">Choose your role to continue to the examination system</p>
+        </a>
+        <div class="status-pill">
+            <span class="status-dot"></span>
+            System Online
+        </div>
+    </header>
 
-            <div class="role-container">
-                <!-- Student Card -->
-                <div class="role-card" onclick="window.location.href='/student_login'">
-                    <span class="role-icon">✍️</span>
-                    <h2 class="role-title">Student Portal</h2>
-                    <p class="role-desc">Register, verify your identity, and take your automated proctored examinations.</p>
-                    <button class="nav-btn primary portal-btn">Enter Portal</button>
-                </div>
+    <main class="hero-main">
+        <div class="hero-badge">AI-Powered Examination Proctoring</div>
+        <h1 class="hero-heading">Select Your Portal</h1>
+        <p class="hero-sub">Choose your role to continue to the examination system with real-time biometric verification and forensic integrity monitoring.</p>
 
-                <!-- Examiner Card -->
-                <div class="role-card" onclick="window.location.href='/admin'">
-                    <span class="role-icon">🛡️</span>
-                    <h2 class="role-title">Examiner Portal</h2>
-                    <p class="role-desc">Manage registrations, verify student identities, and monitor exam integrity.</p>
-                    <button class="nav-btn secondary portal-btn">Admin Login</button>
+        <div class="feature-pills">
+            <span class="feature-pill">Identity Verification</span>
+            <span class="feature-pill">Real-Time AI Monitoring</span>
+            <span class="feature-pill">Behavior Analysis</span>
+            <span class="feature-pill">Forensic Audit Trail</span>
+        </div>
+
+        <div class="role-container">
+            <div class="role-card" onclick="window.location.href='/student_login'">
+                <div class="role-icon-box">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
                 </div>
+                <h2 class="role-title">Student Portal</h2>
+                <p class="role-desc">Register your biometric profile, complete pre-exam system checks, and take your proctored examination.</p>
+                <button class="portal-btn primary-grad" type="button">Enter Portal →</button>
+                <div class="register-hint" onclick="event.stopPropagation()">
+                    New student? <a href="/register.html">Register here</a>
+                </div>
+            </div>
+
+            <div class="role-card examiner" onclick="window.location.href='/admin'">
+                <div class="role-icon-box">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <h2 class="role-title">Examiner Portal</h2>
+                <p class="role-desc">Approve student registrations, configure exam schedules, monitor live candidates, and audit violation logs.</p>
+                <button class="portal-btn secondary-grad" type="button">Admin Login →</button>
             </div>
         </div>
-    </div>
+    </main>
 </body>
 </html>

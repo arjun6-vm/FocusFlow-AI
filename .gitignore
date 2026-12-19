@@ -166,3 +166,10 @@ backend/registered_students/
 !.gitignore
 !README.md
 !requirements.txt
+
+# Local runtime & IDE files
+.venv/
+.vscode/
+screenshots/
+database/*.db
+backend/registered_students/

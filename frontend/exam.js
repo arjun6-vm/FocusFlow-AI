@@ -353,7 +353,7 @@ window.exam = {
             'potential_whispering': '-2%',
             'prohibited_hardware': '-15%',
             'person_mismatch': '-5%',
-            'fullscreen_exit': '-10%',
+            'fullscreen_exit': '-5%',
             'identity_mismatch': '-5%',
             'init': 'None'
         };
@@ -496,6 +496,22 @@ document.getElementById('login-btn').onclick = async () => {
             if (typeof window.startSystemCheck === 'function') {
                 window.startSystemCheck();
             }
+        } else if (data.reentry_required) {
+            btn.disabled = false;
+            btn.textContent = "Initialize Session";
+            const sendReq = await focusModal.confirm(
+                data.error + "\n\nSend a re-entry request to the administrator?",
+                { title: "Re-Entry Permission Required", confirmText: "Send Request", cancelText: "Cancel" }
+            );
+            if (sendReq) {
+                await fetch('/api/request_reentry', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ student_id: data.student_id || studentName })
+                });
+                focusModal.success("Re-entry request sent! Wait for administrator approval, then log in again.", "Request Sent");
+            }
+            return;
         } else {
             throw new Error(data.error || "Invalid Student ID or session could not start.");
         }
@@ -563,17 +579,8 @@ window.startSystemCheck = async function() {
         micCheck.querySelector('p').textContent = videoReady ? "Audio Connected" : "Mic Check Failed";
     }, 1000);
 
-    // 3. Hardware & Secure Environment Check
-    const hardwareStatus = await monitoring.validateAudioHardware();
-    const wirelessAlert = document.getElementById('wireless-alert');
-    
-    if (hardwareStatus && hardwareStatus.hasBluetooth) {
-        box.classList.remove('scanning');
-        video.classList.add('hidden');
-        wirelessAlert.classList.remove('hidden');
-        assistant.say('wireless_detected');
-        return; // BLOCK PROGRESS
-    }
+    // 3. Hardware & Secure Environment Check (all microphone types allowed)
+    await monitoring.validateAudioHardware();
 
     setTimeout(() => {
         const isSecure = document.hasFocus();
@@ -772,7 +779,7 @@ async function performVoiceInit() {
                 try { recognition.stop(); } catch(e) {}
                 fallbackToVolumeCheck();
             }
-        }, 12000); 
+        }, 3500); 
     } else {
         console.warn("Exam: Web Speech API not supported, using volume fallback.");
         fallbackToVolumeCheck();
@@ -786,20 +793,22 @@ async function performVoiceInit() {
         
         const checkInterval = setInterval(async () => {
             const audioLevel = await window.monitoring.checkNoiseLevel();
-            if (audioLevel > 15) samples++;
+            console.log("Exam: Mic level:", audioLevel);
+            if (audioLevel > 2) samples++;
             
             if (voiceBar) {
                 const percentage = Math.min(100, (samples / 1) * 100);
                 voiceBar.style.width = `${percentage}%`;
             }
-            if (samples >= 1) { // Reduced from 3
+            if (samples >= 1) {
+                sttSuccess = true;
                 clearInterval(checkInterval);
                 completeVoiceCheck();
             }
         }, 250);
 
         setTimeout(() => {
-            if (!sttSuccess && samples < 3) {
+            if (!sttSuccess && samples < 1) {
                 clearInterval(checkInterval);
                 showVoiceFailure();
             }
@@ -904,15 +913,16 @@ document.getElementById('box-start-btn').onclick = async () => {
         focusModal.warn("Please complete the face scan first.", "🔒 Identity Verification Required");
         return;
     }
-    
-    // Request Fullscreen IMMEDIATELY on click to ensure it's a trusted gesture
-    try {
-        await window.exam.requestFullScreen();
-    } catch (err) {
-        console.warn("Fullscreen request failed, but continuing to exam room...");
+
+    const btn = document.getElementById('box-start-btn');
+    if (window.monitoring && window.monitoring.startScreenShare && !window._screenStream) {
+        btn.disabled = true;
+        btn.textContent = "Starting Screen Share...";
+        await window.monitoring.startScreenShare();
+        btn.disabled = false;
+        btn.textContent = "Enter Examination Room";
     }
-    
-    // Then proceed with the rest of the transition
+
     startExam();
 };
 
@@ -922,3 +932,5 @@ window.addEventListener('load', () => {
         window.exam.setupButtons();
     }
 });
+
+// Duplicate visibilitychange/fullscreenchange block removed (handled by monitoring.js)

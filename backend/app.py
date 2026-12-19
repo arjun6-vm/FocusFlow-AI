@@ -44,15 +44,20 @@ os.makedirs(DATABASE_DIR, exist_ok=True)
 os.makedirs(REGISTERED_STUDENTS_DIR, exist_ok=True)
 
 # --- Backend MediaPipe Initialization ---
-mp_face_mesh = mp.solutions.face_mesh
-face_mesh = mp_face_mesh.FaceMesh(
-    static_image_mode=True,
-    max_num_faces=1,
-    refine_landmarks=True,
-    min_detection_confidence=0.5
-)
+face_mesh = None
+if hasattr(mp, 'solutions') and hasattr(mp.solutions, 'face_mesh'):
+    mp_face_mesh = mp.solutions.face_mesh
+    face_mesh = mp_face_mesh.FaceMesh(
+        static_image_mode=True,
+        max_num_faces=1,
+        refine_landmarks=True,
+        min_detection_confidence=0.5
+    )
 
 def extract_landmarks_backend(image_b64):
+    if face_mesh is None:
+        print("Backend AI Warning: MediaPipe FaceMesh is unavailable in this mediapipe version.")
+        return None
     try:
         # Decode Image
         encoded_data = image_b64.split(',')[1]
@@ -76,7 +81,9 @@ with app.app_context():
     db.create_all()
     # Initialize default settings if missing
     if not SystemSetting.query.first():
-        db.session.add(SystemSetting(registration_enabled=True))
+        default_setting = SystemSetting()
+        default_setting.registration_enabled = True
+        db.session.add(default_setting)
         db.session.commit()
 
 @app.route('/api/ping', methods=['GET'])
@@ -121,19 +128,19 @@ def register():
             with open(photo_path, 'wb') as f:
                 f.write(img_bytes)
 
-        new_student = Student(
-            student_id=student_id,
-            name=name,
-            password_hash=password,
-            photo_path=photo_path,
-            registration_status='approved',
-            face_encoding=json.dumps(face_geometry) if face_geometry else None
-        )
+        new_student = Student()
+        new_student.student_id = student_id
+        new_student.name = name
+        new_student.password_hash = password
+        new_student.photo_path = photo_path
+        new_student.registration_status = 'approved'
+        new_student.face_encoding = json.dumps(face_geometry) if face_geometry else None
         db.session.add(new_student)
         db.session.commit()
         return jsonify({'status': 'success', 'message': 'Registration successful.'})
     except Exception as e:
         return jsonify({'error': str(e)}), 500
+
 
 @app.route('/api/start_exam', methods=['POST'])
 def start_exam():
@@ -149,6 +156,26 @@ def start_exam():
     if student.registration_status != 'approved':
         return jsonify({'error': 'Registration not yet approved.'}), 403
 
+    # Enforce one-time exam attendance unless admin approved re-entry
+    existing_session = ExamSession.query.filter_by(student_id=student_id).order_by(ExamSession.start_time.desc()).first()
+    if existing_session:
+        if existing_session.status == 'reentry_approved':
+            existing_session.status = 'active'
+            existing_session.end_time = None
+            db.session.commit()
+            return jsonify({
+                'session_id': existing_session.id,
+                'student_name': student.name,
+                'integrity_score': existing_session.integrity_score,
+                'face_geometry': json.loads(student.face_encoding) if student.face_encoding else None
+            })
+        else:
+            return jsonify({
+                'error': 'You have already attended or left this examination. Request re-entry permission from the administrator.',
+                'reentry_required': True,
+                'student_id': student_id
+            }), 403
+
     # Check Exam Timing Enforcement
     settings = SystemSetting.query.first()
     if settings:
@@ -159,7 +186,10 @@ def start_exam():
             return jsonify({'error': 'The exam has already ended.'}), 403
 
     session_id = str(uuid.uuid4())
-    new_session = ExamSession(id=session_id, student_name=student.name, student_id=student_id)
+    new_session = ExamSession()
+    new_session.id = session_id
+    new_session.student_name = student.name
+    new_session.student_id = student_id
     db.session.add(new_session)
     db.session.commit()
     
@@ -188,6 +218,19 @@ def telemetry():
     if not session:
         return jsonify({'error': 'Session expired'}), 401
 
+    event_type = data.get('event_type')
+    if event_type in ('tab_switch', 'app_switch', 'fullscreen_exit'):
+        penalty = 5 if event_type in ('tab_switch', 'app_switch') else 3
+        session.integrity_score = max(0, (session.integrity_score or 100) - penalty)
+        ev = MonitoringEvent()
+        ev.session_id = session_id
+        ev.event_type = event_type
+        ev.score_change = -penalty
+        ev.current_score = session.integrity_score
+        db.session.add(ev)
+        db.session.commit()
+        return jsonify({'status': 'received', 'integrity_score': session.integrity_score})
+
     # Backend integrity engine processing (Dual AI Verification)
     if session_id not in integrity_engines:
         # This should ideally not happen if start_exam is called first
@@ -207,11 +250,10 @@ def telemetry():
     all_events = list(set(triggers + be_triggers)) 
     
     for t in all_events:
-        event = MonitoringEvent(
-            session_id=session_id,
-            event_type=t,
-            current_score=session.integrity_score
-        )
+        event = MonitoringEvent()
+        event.session_id = session_id
+        event.event_type = t
+        event.current_score = session.integrity_score
         db.session.add(event)
     
     if session.integrity_score <= 0:
@@ -274,6 +316,7 @@ def save_screenshot():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
+
 # --- Admin Dashboard Routes ---
 
 @app.route('/api/admin/students', methods=['GET'])
@@ -293,6 +336,77 @@ def admin_students():
         return jsonify({'students': student_list})
     except Exception as e:
         return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/admin/sessions', methods=['GET'])
+def admin_sessions():
+    try:
+        sessions = ExamSession.query.order_by(ExamSession.start_time.desc()).all()
+        seen_students = set()
+        session_list = []
+        for sess in sessions:
+            key = sess.student_id or sess.student_name or sess.id
+            if key in seen_students:
+                continue
+            seen_students.add(key)
+            events = MonitoringEvent.query.filter_by(session_id=sess.id).order_by(MonitoringEvent.timestamp.desc()).limit(10).all()
+            session_list.append({
+                'session_id': sess.id,
+                'student_id': sess.student_id,
+                'student_name': sess.student_name,
+                'start_time': sess.start_time.isoformat() if sess.start_time else None,
+                'end_time': sess.end_time.isoformat() if sess.end_time else None,
+                'integrity_score': sess.integrity_score,
+                'status': sess.status,
+                'alerts': [
+                    {
+                        'event_type': ev.event_type,
+                        'timestamp': ev.timestamp.strftime('%H:%M:%S') if ev.timestamp else '',
+                        'score_change': ev.score_change,
+                        'current_score': ev.current_score
+                    }
+                    for ev in events
+                ]
+            })
+        return jsonify({'sessions': session_list})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/admin/report/<session_id>', methods=['GET'])
+def admin_session_report(session_id):
+    sess = ExamSession.query.get(session_id)
+    if not sess:
+        return jsonify({'error': 'Session not found'}), 404
+    events = MonitoringEvent.query.filter_by(session_id=session_id).order_by(MonitoringEvent.timestamp.asc()).all()
+    snaps = []
+    sess_dir = os.path.join(SCREENSHOTS_DIR, session_id)
+    if os.path.isdir(sess_dir):
+        for fname in sorted(os.listdir(sess_dir))[:20]:
+            if fname.lower().endswith(('.jpg', '.jpeg', '.png')):
+                fpath = os.path.join(sess_dir, fname)
+                with open(fpath, 'rb') as f:
+                    b64 = base64.b64encode(f.read()).decode('utf-8')
+                snaps.append({'name': fname, 'data_url': f'data:image/jpeg;base64,{b64}'})
+    return jsonify({
+        'session_id': sess.id,
+        'student_id': sess.student_id,
+        'student_name': sess.student_name,
+        'start_time': sess.start_time.isoformat() if sess.start_time else None,
+        'end_time': sess.end_time.isoformat() if sess.end_time else None,
+        'integrity_score': sess.integrity_score,
+        'status': sess.status,
+        'alerts': [
+            {
+                'event_type': ev.event_type,
+                'timestamp': ev.timestamp.strftime('%Y-%m-%d %H:%M:%S') if ev.timestamp else '',
+                'score_change': ev.score_change,
+                'current_score': ev.current_score
+            }
+            for ev in events
+        ],
+        'screenshots': snaps
+    })
+
 
 @app.route('/api/admin/verify', methods=['POST'])
 def admin_verify():
@@ -348,6 +462,7 @@ def admin_delete():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
+
 @app.route('/backend/registered_students/<path:filename>')
 def serve_registered_photo(filename):
     return send_from_directory(REGISTERED_STUDENTS_DIR, filename)
@@ -375,6 +490,51 @@ def add_header(response):
     response.headers["Pragma"] = "no-cache"
     response.headers["Expires"] = "0"
     return response
+
+LIVE_FRAMES = {}
+
+@app.route('/api/live_frame', methods=['POST'])
+def upload_live_frame():
+    data = request.json or {}
+    session_id = data.get('session_id')
+    image = data.get('image')
+    if not session_id or not image:
+        return jsonify({'error': 'Missing session_id or image'}), 400
+    LIVE_FRAMES[session_id] = image
+    return jsonify({'status': 'ok'})
+
+@app.route('/api/admin/live_frame/<session_id>', methods=['GET'])
+def get_live_frame(session_id):
+    frame = LIVE_FRAMES.get(session_id)
+    sess = ExamSession.query.get(session_id)
+    return jsonify({
+        'frame': frame,
+        'integrity_score': sess.integrity_score if sess else None,
+        'status': sess.status if sess else None
+    }), 200
+
+@app.route('/api/request_reentry', methods=['POST'])
+def request_reentry():
+    data = request.json or {}
+    student_id = data.get('student_id', '').strip()
+    sess = ExamSession.query.filter_by(student_id=student_id).order_by(ExamSession.start_time.desc()).first()
+    if not sess:
+        return jsonify({'error': 'No previous session found'}), 404
+    sess.status = 'reentry_requested'
+    db.session.commit()
+    return jsonify({'status': 'requested', 'message': 'Re-entry request sent to administrator.'})
+
+@app.route('/api/admin/reentry', methods=['POST'])
+def admin_reentry():
+    data = request.json or {}
+    session_id = data.get('session_id')
+    action = data.get('action') # 'approve' or 'decline'
+    sess = ExamSession.query.get(session_id)
+    if not sess:
+        return jsonify({'error': 'Session not found'}), 404
+    sess.status = 'reentry_approved' if action == 'approve' else 'reentry_declined'
+    db.session.commit()
+    return jsonify({'status': sess.status})
 
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5001, use_reloader=False)

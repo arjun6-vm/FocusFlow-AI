@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard | FocusFlow AI</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -106,20 +107,23 @@
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     </style>
 </head>
-    <div id="pin-overlay" style="position: fixed; top:0; left:0; width:100%; height:100%; background: var(--bg); z-index: 9999; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(20px);">
-        <div class="login-card panel" style="width: 350px; text-align: center;">
-            <div class="logo-area" style="justify-content: center; margin-bottom: 20px;">
-                <div class="logo-icon">F</div>
-                <span class="logo-text">Admin Access</span>
+    <div id="pin-overlay" style="position: fixed; inset: 0; background: radial-gradient(circle at 20% 20%, rgba(8,217,245,0.12), transparent 45%), radial-gradient(circle at 80% 80%, rgba(129,91,255,0.14), transparent 45%), var(--bg-dark); z-index: 9999; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(20px);">
+        <div class="login-card panel" style="display: block !important; width: 400px; max-width: 92%; padding: 38px 32px; text-align: center; background: rgba(23, 36, 58, 0.88); border: 1px solid var(--border-glow); border-radius: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);">
+            <div class="logo-area" style="justify-content: center; gap: 12px; margin-bottom: 18px;">
+                <img src="logo.svg" alt="FocusFlow AI" style="width: 40px; height: 40px; border-radius: 10px;">
+                <span class="logo-text" style="font-size: 1.35rem;">FocusFlow AI</span>
             </div>
-            <h3 style="margin-bottom: 10px;">Master PIN Required</h3>
-            <p style="font-size: 0.8rem; opacity: 0.6; margin-bottom: 20px;">Enter the secure PIN to access the dashboard</p>
-            <input type="password" id="admin-pin" placeholder="••••" style="text-align: center; font-size: 2rem; letter-spacing: 10px; margin-bottom: 20px;">
-            <button class="nav-btn primary" onclick="checkPin()" style="width: 100%;">Unlock Dashboard</button>
-            <p style="margin-top: 15px; font-size: 0.8rem; opacity: 0.7;">
-                <a href="/" style="color: var(--primary); text-decoration: none;">← Back to Role Selection</a>
+            <h2 style="margin-bottom: 6px; font-size: 1.45rem;">Examiner Access</h2>
+            <p style="font-size: 0.85rem; color: var(--text-dim); margin-bottom: 24px;">Enter your Master PIN to unlock the control panel</p>
+            <div style="position: relative; margin-bottom: 20px;">
+                <input type="password" id="admin-pin" placeholder="••••" style="width: 100%; text-align: center; font-size: 1.9rem; letter-spacing: 12px; padding: 12px 42px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(16, 26, 48, 0.9); color: var(--text);">
+                <button type="button" onclick="const p=document.getElementById('admin-pin'); p.type = p.type === 'password' ? 'text' : 'password';" aria-label="Toggle PIN visibility" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 0.95rem;">👁</button>
+            </div>
+            <button class="nav-btn primary" onclick="checkPin()" style="width: 100%; padding: 13px; border-radius: 12px; background: linear-gradient(90deg, var(--primary), var(--cyan)); color: #080D1B; font-weight: 700; border: none;">Unlock Dashboard →</button>
+            <p style="margin-top: 18px; font-size: 0.85rem;">
+                <a href="/" style="color: var(--cyan); text-decoration: none; font-weight: 600;">← Back to Role Selection</a>
             </p>
-            <p id="pin-error" style="color: var(--error); font-size: 0.8rem; margin-top: 15px; display: none;">Invalid PIN. Access Denied.</p>
+            <p id="pin-error" style="color: var(--error); font-size: 0.82rem; margin-top: 14px; display: none;">Invalid PIN. Access Denied.</p>
         </div>
     </div>
 
@@ -136,20 +140,39 @@
     </div>
 
     <div id="admin-content" style="display: none;">
-        <div class="screen-wrapper active" style="padding-top: 40px;">
-        <div class="container" style="max-width: 1200px; margin: 0 auto;">
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 20px;">
-                <div class="logo-area">
-                    <div class="logo-icon">F</div>
-                    <span class="logo-text">Admin Control Panel</span>
-                </div>
-                <div style="font-size: 0.8rem;">
-                    <a href="/" style="color: var(--primary); text-decoration: none;">← Exit to Role Selection</a>
+        <header style="display: flex; justify-content: space-between; align-items: center; padding: 18px 32px; background: rgba(16, 26, 48, 0.85); border-bottom: 1px solid var(--glass-border); backdrop-filter: blur(16px);">
+            <div class="logo-area" style="gap: 12px;">
+                <img src="logo.svg" alt="FocusFlow AI" style="width: 36px; height: 36px; border-radius: 9px;">
+                <div>
+                    <span class="logo-text" style="font-size: 1.15rem; display: block;">FocusFlow AI</span>
+                    <span style="font-size: 0.74rem; color: var(--text-dim);">Examiner Control Panel</span>
                 </div>
             </div>
+            <a href="/" style="color: var(--cyan); text-decoration: none; font-size: 0.88rem; font-weight: 600;">← Exit to Role Selection</a>
+        </header>
+
+        <main style="padding: 28px 32px; max-width: 1280px; width: 100%; margin: 0 auto;">
+                <div id="kpi-overview" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px;">
+                    <div class="panel" style="display:block !important; padding: 18px 20px; border-radius: 16px; background: rgba(23, 36, 58, 0.8); border: 1px solid var(--glass-border);">
+                        <div style="font-size: 0.78rem; color: var(--text-dim);">Total Students</div>
+                        <div id="kpi-total" style="font-size: 1.75rem; font-weight: 700; color: var(--text); margin-top: 6px;">—</div>
+                    </div>
+                    <div class="panel" style="display:block !important; padding: 18px 20px; border-radius: 16px; background: rgba(23, 36, 58, 0.8); border: 1px solid var(--glass-border);">
+                        <div style="font-size: 0.78rem; color: var(--text-dim);">Approved</div>
+                        <div id="kpi-approved" style="font-size: 1.75rem; font-weight: 700; color: var(--success); margin-top: 6px;">—</div>
+                    </div>
+                    <div class="panel" style="display:block !important; padding: 18px 20px; border-radius: 16px; background: rgba(23, 36, 58, 0.8); border: 1px solid var(--glass-border);">
+                        <div style="font-size: 0.78rem; color: var(--text-dim);">Pending</div>
+                        <div id="kpi-pending" style="font-size: 1.75rem; font-weight: 700; color: var(--warning); margin-top: 6px;">—</div>
+                    </div>
+                    <div class="panel" style="display:block !important; padding: 18px 20px; border-radius: 16px; background: rgba(23, 36, 58, 0.8); border: 1px solid var(--glass-border);">
+                        <div style="font-size: 0.78rem; color: var(--text-dim);">Rejected</div>
+                        <div id="kpi-rejected" style="font-size: 1.75rem; font-weight: 700; color: var(--error); margin-top: 6px;">—</div>
+                    </div>
+                </div>
             
             <!-- System Configuration Panel -->
-            <div class="panel" style="margin: 20px 0; padding: 25px; background: rgba(30, 41, 59, 0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px;">
+            <div id="sys-config" class="panel" style="display:block !important; margin: 20px 0; padding: 25px; background: rgba(23, 36, 58, 0.75); border: 1px solid var(--glass-border); border-radius: 16px;">
                 <h2 style="margin-top: 0;">System Configuration</h2>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; margin-top: 15px;">
                     <div class="input-group">
@@ -175,7 +198,10 @@
             </div>
 
             <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 20px; margin-top: 20px;">
-                <h1>Registration Requests</h1>
+                <h1 id="reg-requests">Registration Requests</h1>
+                <div style="margin: 12px 0 8px;">
+                    <input type="text" id="student-search" placeholder="Search by name or roll number..." oninput="const q=this.value.toLowerCase(); document.querySelectorAll('#student-grid .student-card').forEach(c => { c.style.display = c.textContent.toLowerCase().includes(q) ? '' : 'none'; });" style="width: 100%; max-width: 360px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--glass-border); background: rgba(16, 26, 48, 0.9); color: var(--text); font-size: 0.88rem;">
+                </div>
                 <div style="display: flex; gap: 10px; align-items: center;">
                     <label style="cursor: pointer; color: white;"><input type="checkbox" id="select-all" onclick="toggleSelectAll()"> Select All</label>
                     <button class="nav-btn secondary" onclick="deleteSelected()" style="background: rgba(239, 68, 68, 0.2); color: #ef4444; border-color: rgba(239,68,68,0.3);">Delete Selected</button>
@@ -297,43 +323,66 @@
                 
                 grid.innerHTML = '';
                 
+                const total = data.students.length;
+                const approved = data.students.filter(s => s.status === 'approved').length;
+                const pending = data.students.filter(s => s.status === 'pending').length;
+                const rejected = data.students.filter(s => s.status === 'rejected').length;
+                document.getElementById('kpi-total').textContent = total;
+                document.getElementById('kpi-approved').textContent = approved;
+                document.getElementById('kpi-pending').textContent = pending;
+                document.getElementById('kpi-rejected').textContent = rejected;
+
                 if (data.students.length === 0) {
                     grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; opacity: 0.5;">No registrations found.</p>';
                     return;
                 }
 
+                grid.style.display = 'block';
+                const table = document.createElement('table');
+                table.style.cssText = 'width:100%; border-collapse:collapse; background:rgba(23,36,58,0.8); border:1px solid var(--glass-border); border-radius:14px; overflow:hidden;';
+                table.innerHTML = `
+                    <thead>
+                        <tr style="background:rgba(16,26,48,0.9); text-align:left; font-size:0.8rem; color:var(--text-dim); border-bottom:1px solid var(--glass-border);">
+                            <th style="padding:12px 14px; width:40px;"></th>
+                            <th style="padding:12px 14px;">Student</th>
+                            <th style="padding:12px 14px;">Roll Number</th>
+                            <th style="padding:12px 14px;">Status</th>
+                            <th style="padding:12px 14px; text-align:right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                `;
+                const tbody = table.querySelector('tbody');
+
                 data.students.forEach(s => {
-                    const card = document.createElement('div');
-                    card.className = 'student-card';
-                    card.style.position = 'relative';
-                    card.innerHTML = `
-                        <input type="checkbox" class="student-checkbox" value="${s.student_id}" style="position: absolute; top: 10px; right: 10px; z-index: 10; width: 18px; height: 18px; cursor: pointer;">
-                        <div class="card-photos">
-                            <div class="photo-box">
-                                <img src="${s.photo_url || 'https://via.placeholder.com/200?text=No+Photo'}" alt="Face">
+                    const tr = document.createElement('tr');
+                    tr.className = 'student-card';
+                    tr.style.cssText = 'border-bottom:1px solid var(--glass-border);';
+                    tr.innerHTML = `
+                        <td style="padding:12px 14px;"><input type="checkbox" class="student-checkbox" value="${s.student_id}" style="width:16px;height:16px;cursor:pointer;"></td>
+                        <td style="padding:12px 14px;">
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <img src="${s.photo_url || 'https://via.placeholder.com/40?text=?'}" alt="Face" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid var(--glass-border);">
+                                <strong style="color:var(--text);font-size:0.9rem;">${s.name}</strong>
                             </div>
-                        </div>
-                        <div class="card-info">
-                            <div style="display: flex; justify-content: space-between; align-items: start;">
-                                <div>
-                                    <h3 style="margin:0;">${s.name}</h3>
-                                    <p style="margin:5px 0; opacity: 0.6; font-size: 0.8rem;">Roll #: ${s.student_id}</p>
-                                </div>
-                                <span class="status-badge status-${s.status}">${s.status}</span>
+                        </td>
+                        <td style="padding:12px 14px;color:var(--text-dim);font-size:0.86rem;">${s.student_id}</td>
+                        <td style="padding:12px 14px;"><span class="status-badge status-${s.status}">${s.status}</span></td>
+                        <td style="padding:12px 14px;text-align:right;">
+                            <div style="display:inline-flex;gap:8px;align-items:center;">
+                                ${(s.status || 'pending').toLowerCase() === 'pending' ? `
+                                    <button class="nav-btn primary" onclick="verify('${s.student_id}', 'approved')" style="height:30px;padding:0 12px;font-size:0.8rem;">Approve</button>
+                                    <button class="nav-btn secondary" onclick="verify('${s.student_id}', 'rejected')" style="height:30px;padding:0 12px;font-size:0.8rem;">Reject</button>
+                                ` : `
+                                    <button class="nav-btn secondary" onclick="verify('${s.student_id}', 'pending')" style="height:30px;padding:0 12px;font-size:0.8rem;">Reset to Pending</button>
+                                `}
+                                <button class="nav-btn secondary" onclick="deleteStudents(['${s.student_id}'])" style="width:30px;height:30px;padding:0;background:rgba(255,82,104,0.16);color:var(--error);border-color:rgba(255,82,104,0.3);" title="Delete Student">🗑</button>
                             </div>
-                        </div>
-                        <div class="card-actions">
-                            ${(s.status || 'pending').toLowerCase() === 'pending' ? `
-                                <button class="nav-btn primary" onclick="verify('${s.student_id}', 'approved')" style="flex: 1; height: 32px;">Approve</button>
-                                <button class="nav-btn secondary" onclick="verify('${s.student_id}', 'rejected')" style="flex: 1; height: 32px;">Reject</button>
-                            ` : `
-                                <button class="nav-btn secondary" onclick="verify('${s.student_id}', 'pending')" style="flex: 1; height: 32px;">Reset to Pending</button>
-                            `}
-                            <button class="nav-btn secondary" onclick="deleteStudents(['${s.student_id}'])" style="width: 32px; height: 32px; padding: 0; background: rgba(239, 68, 68, 0.2); color: #ef4444; border-color: rgba(239,68,68,0.3);" title="Delete Student">🗑</button>
-                        </div>
+                        </td>
                     `;
-                    grid.appendChild(card);
+                    tbody.appendChild(tr);
                 });
+                grid.appendChild(table);
             } catch (err) {
                 grid.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--error);">Error loading data: ${err.message}</p>`;
             }
@@ -377,13 +426,193 @@
             const error = document.getElementById('pin-error');
             
             if (pin === '1234') {
+                sessionStorage.setItem('admin_unlocked', 'true');
                 document.getElementById('pin-overlay').style.display = 'none';
                 document.getElementById('admin-content').style.display = 'block';
                 loadStudents();
                 loadSettings();
+                loadLiveSessions();
             } else {
                 error.style.display = 'block';
                 document.getElementById('admin-pin').value = '';
+            }
+        }
+
+        function showAdminTab(tab, btn) {
+            document.querySelectorAll('#admin-nav .admin-nav-btn').forEach(b => {
+                b.style.background = 'transparent';
+                b.style.color = 'var(--text-dim)';
+                b.style.fontWeight = '400';
+            });
+            if (btn) {
+                btn.style.background = 'rgba(54, 139, 255, 0.16)';
+                btn.style.color = 'var(--text)';
+                btn.style.fontWeight = '600';
+            }
+            const kpi = document.getElementById('kpi-overview');
+            const cfg = document.getElementById('sys-config');
+            const regHdr = document.getElementById('reg-requests');
+            const regSearch = document.getElementById('student-search')?.parentElement;
+            const regGrid = document.getElementById('student-grid');
+            const livePanel = document.getElementById('live-monitoring-panel');
+
+            const show = (el, on) => { if (el) el.style.display = on ? '' : 'none'; };
+            if (tab === 'overview') {
+                show(kpi, true); show(cfg, true); show(regHdr, true); show(regSearch, true); show(regGrid, true); show(livePanel, true);
+            } else if (tab === 'config') {
+                show(kpi, false); show(cfg, true); show(regHdr, false); show(regSearch, false); show(regGrid, false); show(livePanel, false);
+            } else if (tab === 'registrations') {
+                show(kpi, false); show(cfg, false); show(regHdr, true); show(regSearch, true); show(regGrid, true); show(livePanel, false);
+            } else if (tab === 'live') {
+                show(kpi, true); show(cfg, false); show(regHdr, false); show(regSearch, false); show(regGrid, false); show(livePanel, true);
+                loadLiveSessions();
+            }
+        }
+
+        async function loadLiveSessions() {
+            let panel = document.getElementById('live-monitoring-panel');
+            if (!panel) {
+                panel = document.createElement('section');
+                panel.id = 'live-monitoring-panel';
+                panel.className = 'panel';
+                panel.style.cssText = 'display:block !important; margin: 28px 0; padding: 24px; background: rgba(23, 36, 58, 0.78); border: 1px solid var(--glass-border); border-radius: 16px;';
+                panel.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;"><h2 style="margin:0;">Live Monitoring Sessions</h2><button class="nav-btn secondary" onclick="loadLiveSessions()" style="padding:8px 16px;font-size:0.82rem;">Refresh Sessions</button></div><div id="live-sessions-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;"><p style="opacity:0.6;">Loading sessions...</p></div>`;
+                document.querySelector('main').appendChild(panel);
+            }
+            const grid = document.getElementById('live-sessions-grid');
+            try {
+                const res = await fetch('/api/admin/sessions');
+                const data = await res.json();
+                if (!data.sessions || data.sessions.length === 0) {
+                    grid.innerHTML = '<p style="opacity:0.6;">No exam sessions recorded yet.</p>';
+                    return;
+                }
+                window._liveSessionsCache = data.sessions;
+                grid.innerHTML = data.sessions.map((s, idx) => {
+                    const color = s.integrity_score >= 80 ? 'var(--success)' : (s.integrity_score >= 50 ? 'var(--warning)' : 'var(--error)');
+                    const alertsHtml = (s.alerts || []).length
+                        ? s.alerts.map(a => `<div style="font-size:0.75rem;color:var(--text-dim);display:flex;justify-content:space-between;"><span>${a.event_type}</span><span>${a.timestamp}</span></div>`).join('')
+                        : '<div style="font-size:0.75rem;color:var(--text-dim);">No alerts recorded.</div>';
+                    return `<div onclick="openLiveView(${idx})" style="cursor:pointer;background:rgba(16,26,48,0.85);border:1px solid var(--glass-border);border-radius:14px;padding:16px;transition:border-color 0.2s;" onmouseover="this.style.borderColor='var(--cyan)'" onmouseout="this.style.borderColor='var(--glass-border)'">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                            <strong style="color:var(--text);">${s.student_name || 'Student'}</strong>
+                            <span style="font-size:0.75rem;padding:3px 10px;border-radius:999px;background:rgba(8,217,245,0.12);color:var(--cyan);">${s.status}</span>
+                        </div>
+                        <div style="font-size:0.78rem;color:var(--text-dim);margin-bottom:10px;">ID: ${s.student_id || 'N/A'}</div>
+                        <div style="font-size:1.4rem;font-weight:700;color:${color};margin-bottom:10px;">${s.integrity_score}% Integrity</div>
+                        <div style="border-top:1px solid var(--glass-border);padding-top:8px;display:flex;flex-direction:column;gap:4px;">${alertsHtml}</div>
+                        ${s.status === 'reentry_requested' ? `
+                        <div onclick="event.stopPropagation()" style="margin-top:12px;display:flex;gap:8px;">
+                            <button onclick="handleReentry('${s.session_id}','approve')" style="flex:1;padding:8px 10px;border-radius:8px;border:none;background:var(--success);color:#080D1B;font-weight:700;font-size:0.8rem;cursor:pointer;">Approve Re-Entry</button>
+                            <button onclick="handleReentry('${s.session_id}','decline')" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,82,104,0.4);background:rgba(255,82,104,0.16);color:var(--error);font-weight:600;font-size:0.8rem;cursor:pointer;">Decline</button>
+                        </div>` : ''}
+                        <div style="margin-top:10px;font-size:0.75rem;color:var(--cyan);font-weight:600;">Click for Live View &amp; Report →</div>
+                    </div>`;
+                }).join('');
+            } catch (err) {
+                grid.innerHTML = '<p style="color:var(--error);">Failed to load sessions.</p>';
+            }
+        }
+
+        let _livePollTimer = null;
+        let _activeReportSession = null;
+
+        function openLiveView(idx) {
+            const s = (window._liveSessionsCache || [])[idx];
+            if (!s) return;
+            _activeReportSession = s;
+            let modal = document.getElementById('live-view-modal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'live-view-modal';
+                modal.style.cssText = 'position:fixed;inset:0;background:rgba(8,13,27,0.82);backdrop-filter:blur(10px);z-index:9998;display:flex;align-items:center;justify-content:center;';
+                modal.innerHTML = `
+                    <div style="width:720px;max-width:94%;background:rgba(23,36,58,0.96);border:1px solid var(--border-glow);border-radius:20px;padding:24px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                            <div>
+                                <h3 id="lv-title" style="margin:0;color:var(--text);">Live View</h3>
+                                <span id="lv-sub" style="font-size:0.8rem;color:var(--text-dim);"></span>
+                            </div>
+                            <button onclick="closeLiveView()" class="nav-btn secondary" style="padding:6px 14px;">Close ✕</button>
+                        </div>
+                        <div style="background:#080D1B;border:1px solid var(--glass-border);border-radius:14px;height:300px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:16px;">
+                            <img id="lv-img" style="width:100%;height:100%;object-fit:contain;display:none;" alt="Live Student Stream">
+                            <span id="lv-placeholder" style="color:var(--text-dim);font-size:0.9rem;">Waiting for live stream from student...</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                            <div id="lv-score" style="font-size:1.1rem;font-weight:700;color:var(--cyan);"></div>
+                            <button onclick="downloadSessionReport()" class="nav-btn primary" style="padding:10px 18px;background:linear-gradient(90deg,var(--primary),var(--cyan));color:#080D1B;font-weight:700;border:none;border-radius:10px;">Download Behavior Report</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+            }
+            document.getElementById('lv-title').textContent = `${s.student_name || 'Student'} (${s.student_id || 'N/A'})`;
+            document.getElementById('lv-sub').textContent = `Session: ${s.session_id} • Status: ${s.status}`;
+            document.getElementById('lv-score').textContent = `Integrity Score: ${s.integrity_score}%`;
+            modal.style.display = 'flex';
+
+            const poll = async () => {
+                try {
+                    const r = await fetch(`/api/admin/live_frame/${s.session_id}`);
+                    const d = await r.json();
+                    const img = document.getElementById('lv-img');
+                    const ph = document.getElementById('lv-placeholder');
+                    if (typeof d.integrity_score === 'number') {
+                        document.getElementById('lv-score').textContent = `Integrity Score: ${d.integrity_score}%`;
+                    }
+                    if (d.status) {
+                        document.getElementById('lv-sub').textContent = `Session: ${s.session_id} • Status: ${d.status}`;
+                    }
+                    if (d.frame) {
+                        img.src = d.frame;
+                        img.style.display = 'block';
+                        ph.style.display = 'none';
+                    } else {
+                        img.style.display = 'none';
+                        ph.style.display = 'block';
+                    }
+                } catch (e) {}
+            };
+            poll();
+            if (_livePollTimer) clearInterval(_livePollTimer);
+            _livePollTimer = setInterval(poll, 1500);
+        }
+
+        function closeLiveView() {
+            const modal = document.getElementById('live-view-modal');
+            if (modal) modal.style.display = 'none';
+            if (_livePollTimer) { clearInterval(_livePollTimer); _livePollTimer = null; }
+        }
+
+        async function handleReentry(sessionId, action) {
+            await fetch('/api/admin/reentry', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ session_id: sessionId, action })
+            });
+            loadLiveSessions();
+        }
+
+        async function downloadSessionReport() {
+            if (!_activeReportSession) return;
+            try {
+                const res = await fetch(`/api/admin/report/${_activeReportSession.session_id}`);
+                const r = await res.json();
+                const alertsRows = (r.alerts || []).length
+                    ? r.alerts.map(a => `<tr><td>${a.timestamp}</td><td>${a.event_type}</td><td>${a.current_score}%</td></tr>`).join('')
+                    : '<tr><td colspan="3">No violations recorded.</td></tr>';
+                const snapsHtml = (r.screenshots || []).length
+                    ? r.screenshots.map(s => `<div style="display:inline-block;margin:8px;text-align:center;"><img src="${s.data_url}" style="width:220px;border-radius:8px;border:1px solid #334155;"><div style="font-size:12px;color:#94a3b8;">${s.name}</div></div>`).join('')
+                    : '<p>No screenshots captured for this session.</p>';
+                const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>FocusFlow AI Report - ${r.student_name}</title><style>body{font-family:Arial,sans-serif;background:#080D1B;color:#F5F8FF;padding:32px;}table{width:100%;border-collapse:collapse;margin:16px 0;}th,td{padding:10px;border:1px solid #1E293B;text-align:left;}th{background:#101A30;}</style></head><body><h1>FocusFlow AI — Exam Behavior Report</h1><p><strong>Student:</strong> ${r.student_name} (${r.student_id})</p><p><strong>Session ID:</strong> ${r.session_id}</p><p><strong>Status:</strong> ${r.status} | <strong>Integrity Score:</strong> ${r.integrity_score}%</p><p><strong>Start:</strong> ${r.start_time || 'N/A'} | <strong>End:</strong> ${r.end_time || 'Active'}</p><h2>Behavior &amp; Violation Log</h2><table><thead><tr><th>Time</th><th>Event</th><th>Score</th></tr></thead><tbody>${alertsRows}</tbody></table><h2>Captured Screenshots</h2><div>${snapsHtml}</div></body></html>`;
+                const blob = new Blob([html], { type: 'text/html' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `FocusFlow_Report_${r.student_id || 'student'}.html`;
+                a.click();
+            } catch (e) {
+                alert('Failed to generate report.');
             }
         }
 
@@ -392,8 +621,23 @@
             if (e.key === 'Enter') checkPin();
         });
 
+        // Persist admin unlock across page reloads
+        if (sessionStorage.getItem('admin_unlocked') === 'true') {
+            document.getElementById('pin-overlay').style.display = 'none';
+            document.getElementById('admin-content').style.display = 'block';
+            loadStudents();
+            loadSettings();
+            loadLiveSessions();
+        }
+
         // Skip auto-load if PIN is active
         // (Removing the direct call to loadStudents() at the end)
+        // Auto-refresh Live Monitoring Sessions every 5 seconds when unlocked
+        setInterval(() => {
+            if (document.getElementById('admin-content').style.display === 'block') {
+                loadLiveSessions();
+            }
+        }, 5000);
     </script>
     <script src="modal.js?v=1"></script>
     <script src="assistant.js?v=34"></script>

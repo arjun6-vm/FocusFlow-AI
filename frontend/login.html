@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FocusFlow AI | Master Grid Reconstruction</title>
+    <title>Student Portal | FocusFlow AI</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="styles.css?v=108">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
@@ -11,10 +12,25 @@
     <!-- 1. LOGIN SECTION -->
     <div id="login-section" class="screen-wrapper active">
         <div class="login-grid">
-            <div class="login-card panel">
-                <div class="logo-area large">
-                    <div class="logo-icon">F</div>
-                    <span class="logo-text">FocusFlow</span>
+            <div class="login-card panel" style="max-width: 780px; width: 92%; display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 32px; align-items: center;">
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; border-radius: 18px; background: radial-gradient(circle at center, rgba(8, 217, 245, 0.14), rgba(129, 91, 255, 0.08) 60%, transparent); border: 1px solid var(--glass-border);">
+                    <svg width="88" height="88" viewBox="0 0 24 24" fill="none" stroke="url(#ff-grad-login)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 18px rgba(8, 217, 245, 0.35));">
+                        <defs>
+                            <linearGradient id="ff-grad-login" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#08D9F5"/>
+                                <stop offset="100%" stop-color="#815BFF"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <rect x="9" y="10" width="6" height="5" rx="1"/>
+                        <path d="M10 10V8a2 2 0 1 1 4 0v2"/>
+                    </svg>
+                    <p style="margin-top: 14px; font-size: 0.82rem; color: var(--text-dim); text-align: center;">Biometric &amp; Session Security</p>
+                </div>
+                <div>
+                <div class="logo-area large" style="gap: 12px;">
+                    <img src="logo.svg" alt="FocusFlow AI" style="width: 40px; height: 40px; border-radius: 10px;">
+                    <span class="logo-text">FocusFlow AI</span>
                 </div>
                 <h2>Authentication Gate</h2>
                 
@@ -23,12 +39,15 @@
                 <!-- Shown by default -->
                 <div id="auth-inputs" class="auth-form-visible">
                     <div class="input-group">
-                        <label>User ID</label>
+                        <label for="student-name">User ID</label>
                         <input type="text" id="student-name" placeholder="Enter ID" value="">
                     </div>
                     <div class="input-group">
-                        <label>Password</label>
-                        <input type="password" id="student-password" placeholder="••••••••" value="">
+                        <label for="student-password">Password</label>
+                        <div style="position: relative; display: flex; align-items: center;">
+                            <input type="password" id="student-password" placeholder="••••••••" value="" onkeydown="if(event.key==='Enter') document.getElementById('login-btn').click();" style="width: 100%; padding-right: 42px;">
+                            <button type="button" onclick="const p=document.getElementById('student-password'); p.type = p.type === 'password' ? 'text' : 'password';" aria-label="Toggle password visibility" style="position: absolute; right: 10px; background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 0.85rem;">👁</button>
+                        </div>
                     </div>
                     <button type="submit" id="login-btn" class="nav-btn primary large-btn" style="width: 100%;">Initialize Session</button>
                     <p style="margin-top: 20px; font-size: 0.8rem; opacity: 0.7;">
@@ -41,6 +60,7 @@
                         ⚠️ Registration is currently closed.
                     </div>
                 </div>
+                </div>
             </div>
         </div>
     </div>
@@ -50,14 +70,20 @@
         <div class="check-grid">
             <!-- Header -->
             <header class="panel header-panel">
-                <div class="logo-area">
-                    <div class="logo-icon">F</div>
-                    <span class="logo-text">FocusFlow</span>
+                <div class="logo-area" style="gap: 10px;">
+                    <img src="logo.svg" alt="FocusFlow AI" style="width: 34px; height: 34px; border-radius: 8px;">
+                    <span class="logo-text">FocusFlow AI</span>
                 </div>
-                <div class="header-center">
-                    <div class="status-pill warning">
-                        <span class="dot-online warning"></span> System Check In Progress
-                    </div>
+                <div class="header-center" style="display: flex; align-items: center; gap: 14px; font-size: 0.78rem; color: var(--text-dim);">
+                    <span style="color: var(--success);">● AI Engine</span>
+                    <span>→</span>
+                    <span style="color: var(--cyan);">● Camera</span>
+                    <span>→</span>
+                    <span style="color: var(--cyan);">● Microphone</span>
+                    <span>→</span>
+                    <span>● Environment</span>
+                    <span>→</span>
+                    <span>● Identity</span>
                 </div>
                 <div class="user-profile">
                     <div class="user-info">
@@ -174,9 +200,9 @@
         <div class="master-grid-wrapper">
             <!-- Header Panel -->
             <header class="panel header-panel">
-                <div class="logo-area">
-                    <div class="logo-icon">F</div>
-                    <span class="logo-text">FocusFlow</span>
+                <div class="logo-area" style="gap: 10px;">
+                    <img src="logo.svg" alt="FocusFlow AI" style="width: 34px; height: 34px; border-radius: 8px;">
+                    <span class="logo-text">FocusFlow AI</span>
                 </div>
                 <div class="header-center">
                     <div class="timer-container">
@@ -355,8 +381,8 @@
 
     <!-- Proctoring Engine (replaces ai_engine.js) -->
     <script defer src="proctoring_engine.js?v=108"></script>
-    <script defer src="monitoring.js?v=108"></script>
-    <script defer src="exam.js?v=108"></script>
+    <script defer src="monitoring.js?v=117"></script>
+    <script defer src="exam.js?v=131"></script>
     <script defer src="assistant.js?v=108"></script>
     <script defer src="simulation.js?v=108"></script>
 </body>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="ff-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#08D9F5"/>
+      <stop offset="50%" stop-color="#368BFF"/>
+      <stop offset="100%" stop-color="#815BFF"/>
+    </linearGradient>
+    <linearGradient id="ff-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#101A30"/>
+      <stop offset="100%" stop-color="#080D1B"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#ff-bg)" stroke="url(#ff-grad)" stroke-width="2"/>
+  <!-- Biometric Focus Frame Corners -->
+  <path d="M16 22V16H22" stroke="#08D9F5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M42 16H48V22" stroke="#368BFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M16 42V48H22" stroke="#368BFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M42 48H48V42" stroke="#815BFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Stylized F Lettermark -->
+  <path d="M25 22H40L38 27H30V31H37L35.5 35.5H30V43H24.5V22H25Z" fill="url(#ff-grad)"/>
+</svg>

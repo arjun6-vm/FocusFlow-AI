@@ -1,15 +1,28 @@
 :root {
-    --bg-dark: #111827; /* Deep Slate (not black) */
-    --panel-bg: #1f2937; /* Solid Slate-700/800 */
-    --glass-border: rgba(255, 255, 255, 0.05);
-    --primary: #3b82f6; /* Professional Blue */
-    --primary-glow: rgba(59, 130, 246, 0.2);
-    --text: #f9fafb;
-    --text-dim: #9ca3af;
-    --success: #10b981;
-    --warning: #f59e0b;
-    --error: #ef4444;
-    --accent: #60a5fa;
+    --bg-dark: #080D1B;
+    --bg-secondary: #101A30;
+    --panel-bg: #17243A;
+    --panel-elevated: #1D2B43;
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --border-glow: rgba(8, 217, 245, 0.25);
+    --primary: #368BFF;
+    --cyan: #08D9F5;
+    --violet: #815BFF;
+    --primary-glow: rgba(54, 139, 255, 0.25);
+    --text: #F5F8FF;
+    --text-dim: #9AAAC1;
+    --success: #10CFA0;
+    --warning: #FFB547;
+    --error: #FF5268;
+    --accent: #08D9F5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
 
 * {
@@ -994,4 +1007,45 @@ body {
     margin-top: 30px;
     font-size: 0.8rem;
     opacity: 0.4;
+}
+
+/* === FocusFlow AI 1:1 Reference Layout Enhancements === */
+#check-section .check-tile {
+    background: rgba(23, 36, 58, 0.85);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    transition: border-color 0.25s ease, transform 0.2s ease;
+}
+#check-section .check-tile:hover {
+    border-color: var(--border-glow);
+}
+#check-section .scan-frame {
+    border-radius: 18px;
+    border: 1px solid rgba(8, 217, 245, 0.35);
+    box-shadow: 0 0 36px rgba(8, 217, 245, 0.12);
+}
+#box-start-btn:not(.disabled) {
+    background: linear-gradient(90deg, var(--primary), var(--cyan), var(--violet));
+    color: #080D1B;
+    font-weight: 700;
+    border: none;
+}
+
+/* Active Exam Room Enhancements */
+#exam-section .exam-header {
+    background: rgba(16, 26, 48, 0.9);
+    border-bottom: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px);
+}
+#exam-section .question-panel,
+#exam-section .monitor-panel,
+#exam-section .integrity-panel {
+    background: rgba(23, 36, 58, 0.82);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+}
+#exam-section .option-btn.selected,
+#exam-section .option-item.selected {
+    border-color: var(--cyan);
+    background: rgba(8, 217, 245, 0.12);
 }

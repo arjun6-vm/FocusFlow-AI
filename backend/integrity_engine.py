@@ -19,7 +19,10 @@ class IntegrityEngine:
             'mismatch': -3.0,      # Reduced from -5.0
             'missing': -2.0,       # Reduced from -5.0
             'multi': -5.0,         # Reduced from -10.0
-            'voice_detected': -2.0 # Reduced from -3.0
+            'voice_detected': -2.0, # Reduced from -3.0
+            'tab_switch': -5.0,
+            'app_switch': -5.0,
+            'fullscreen_exit': -3.0
         }
 
     def process_telemetry(self, data):
